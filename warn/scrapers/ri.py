@@ -47,8 +47,11 @@ def scrape(
     soup = BeautifulSoup(html, "html.parser")
     links = soup.find_all("a")
 
+    found_excel = False
+
     for link in links:
-        if "WARN Report" in link.text:
+        if "WARN REPORT" in link.text.upper():
+            found_excel = True
             excel_url = f"{base_url}{link.get('href')}"
             excel_path = cache.download(f"{state_code}/WARN Report.xlsx", excel_url)
 
@@ -98,6 +101,9 @@ def scrape(
             logger.debug(
                 f"Successfully merged {len(row_list)-1:,} records from new spreadsheet."
             )
+
+    if not found_excel:
+        logger.error("Could not find Excel file")
 
     # Write out
     data_path = data_dir / "ri.csv"
