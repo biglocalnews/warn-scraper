@@ -50,7 +50,9 @@ def scrape(
     excel_path = cache.download("ia/source.xlsx", excel_url)
 
     # Parse it
-    row_list = utils.parse_excel(excel_path)
+    row_list = utils.parse_excel(excel_path)[
+        3:
+    ]  # Skip first few rows for dumb header stuff
 
     # Get historic file
     historic_url = "https://storage.googleapis.com/bln-data-public/warn-layoffs/ia_historical_2018.xlsx"
@@ -60,6 +62,15 @@ def scrape(
     row_list += utils.parse_excel(historic_excel_path, keep_header=False)
     if "Iowa WARN Log" in row_list[0]:
         del row_list[0]
+
+    """
+    if "Worker Adjustment and Retraining Notifications (WARN) Over Time" in row_list[0]:
+        del row_list[0]
+    if 'Workforce Services Division, Iowa Workforce Development' in row_list[0]:
+        del row_list[0]
+    if "This table provides information related" in row_list[0]:
+        del row_list[0]
+    """
 
     # Set the export path
     data_path = data_dir / "ia.csv"
