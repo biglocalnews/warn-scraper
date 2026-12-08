@@ -51,8 +51,8 @@ def scrape(
 
     # Parse it
     row_list = utils.parse_excel(excel_path)[
-        3:
-    ]  # Skip first few rows for dumb header stuff
+        :
+    ]  # Skip first few rows for dumb header stuff. Reverted because it changed again.
 
     # Get historic file
     historic_url = "https://storage.googleapis.com/bln-data-public/warn-layoffs/ia_historical_2018.xlsx"
