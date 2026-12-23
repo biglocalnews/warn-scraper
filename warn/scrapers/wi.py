@@ -90,7 +90,8 @@ def scrape(
         "Original Notice Type / Update Type",
         "Layoff Begin Date",
         "NAICS Description",
-        "County" "Workforce Development Area",
+        "County",
+        "Workforce Development Area",
     ]
     output_rows = [
         header,
@@ -130,7 +131,7 @@ def scrape(
     for entry in myjson["values"]:
         line = entry[3:12]
         for i in [0, 1, 6, 7, 8]:
-            line[i] = htmlunescape(line[i])  # Data includes some &amp; sort of stuff
+            line[i] = _clean_json_text(line[i])
         if line[2] != "AffectedWorkers":  # Skip header row
             output_rows.append(line)
 
@@ -142,6 +143,17 @@ def scrape(
 
     # Return the path to the file
     return data_path
+
+
+def _clean_json_text(text):
+    """Turn a cell from the Google Sheets feed into plain text.
+
+    Most cells only need HTML entities like &amp; unescaped, but some company
+    cells carry HTML: the name, a <br/>, then a footnote in <em> tags.
+    """
+    if "<" in text:
+        return BeautifulSoup(text, "html5lib").get_text(" ", strip=True)
+    return htmlunescape(text)
 
 
 def _clean_text(text):
