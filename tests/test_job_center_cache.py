@@ -60,7 +60,7 @@ def test_cache_save(test_input, cache_dir):
     cache.save(url, params, "<html><h1>Hello world</h1><html>")
     files = [str(f) for f in Path(cache_dir).glob("**/*.html")]
     assert len(files) == 1
-    assert files[0].endswith(expected_name)
+    assert Path(files[0]).as_posix().endswith(expected_name)
 
 
 @pytest.mark.parametrize(

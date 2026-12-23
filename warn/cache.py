@@ -55,7 +55,7 @@ class Cache:
         """
         path = Path(self.path, name)
         logger.debug(f"Reading from cache {path}")
-        with open(path, newline="") as infile:
+        with open(path, encoding="utf-8", newline="") as infile:
             return infile.read()
 
     def read_csv(self, name):
@@ -134,7 +134,7 @@ class Cache:
         out = Path(self.path, name)
         out.parent.mkdir(parents=True, exist_ok=True)
         logger.debug(f"Writing to cache {out}")
-        with open(out, "w", newline="") as fh:
+        with open(out, "w", encoding="utf-8", newline="") as fh:
             fh.write(content)
         return str(out)
 
