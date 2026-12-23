@@ -43,6 +43,16 @@ def test_write(tmpdir):
     assert actual_contents == content
 
 
+def test_write_read_utf8(tmpdir):
+    """Test that the cache saves text as UTF-8 whatever the system's default encoding."""
+    cache = Cache(tmpdir)
+    content = "<p>Montréal \u2713 \ufffd</p>"
+    outfile = cache.write("ks/records/1.html", content)
+    with open(outfile, "rb") as fh:
+        assert fh.read() == content.encode("utf-8")
+    assert cache.read("ks/records/1.html") == content
+
+
 @pytest.mark.usefixtures("create_cache_dir", "copy_html_to_cache")
 def test_files(cache_dir):
     """Test the file fetching function of the cache."""
