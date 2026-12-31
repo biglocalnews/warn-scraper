@@ -94,13 +94,23 @@ def scrape(
     return output_csv
 
 
-# scrapes each html page for the current year
-# returns a list of the year's html pages
-# note: no max amount of retries (recursive scraping)
+# The site can refuse requests for hours, so give up after about two minutes.
 @tenacity.retry(
+    stop=tenacity.stop_after_attempt(8),
     wait=tenacity.wait_exponential(),
     retry=tenacity.retry_if_exception_type(niquests.HTTPError),
+    reraise=True,
 )
+def _get(session, url):
+    """Request a URL, retrying a limited number of times on an HTTP error."""
+    response = session.get(url)
+    logger.debug(f"Request status is {response.status_code} for {url}")
+    response.raise_for_status()
+    return response
+
+
+# scrapes each html page for the current year
+# returns a list of the year's html pages
 def _scrape_html(cache, url, session, page=1):
     urllib3.disable_warnings()  # sidestep SSL error
     # extract year from URL
@@ -122,9 +132,7 @@ def _scrape_html(cache, url, session, page=1):
             raise FileNotFoundError
     except FileNotFoundError:
         # scrape & cache html
-        response = session.get(url)
-        logger.debug(f"Request status is {response.status_code} for {url}")
-        response.raise_for_status()
+        response = _get(session, url)
         page_text = response.text
         cache.write(html_cache_key, page_text)
         logger.debug(f"Successfully scraped page {url} to cache: {html_cache_key}")
@@ -169,10 +177,6 @@ def _html_to_rows(page_text):
 
 
 # download and scrape pdf
-@tenacity.retry(
-    wait=tenacity.wait_exponential(),
-    retry=tenacity.retry_if_exception_type(niquests.HTTPError),
-)
 def _scrape_pdf(cache, cache_dir, url, session):
     # sidestep SSL error
     urllib3.disable_warnings()
@@ -182,9 +186,7 @@ def _scrape_pdf(cache, cache_dir, url, session):
     download = ""
     # download pdf if not in the cache
     if not exists(pdf_cache_key):
-        response = session.get(url)
-        logger.debug(f"Request status is {response.status_code} for {url}")
-        response.raise_for_status()
+        response = _get(session, url)
         # download & cache pdf
         download = response.content
         with open(f"{cache_dir}/{pdf_cache_key}", "wb") as f:
